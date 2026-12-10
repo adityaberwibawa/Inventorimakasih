@@ -26,7 +26,7 @@
 
     <div>
         <label for="deskripsi" class="mb-1.5 block text-sm font-semibold text-slate-700">
-            Deskripsi <span class="font-normal text-slate-400">(opsional)</span>
+            Deskripsi <span class="font-normal text-slate-500">(opsional)</span>
         </label>
         <textarea
             id="deskripsi"

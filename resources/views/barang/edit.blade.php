@@ -8,7 +8,7 @@
             &larr; Kembali ke daftar barang
         </a>
         <h1 class="mt-2 text-2xl font-bold text-slate-900">Edit Barang</h1>
-        <p class="mt-1 text-sm text-slate-500">Perbarui data barang atau stok.</p>
+        <p class="mt-1 text-sm text-slate-600">Perbarui data barang atau stok.</p>
     </div>
 
     <div class="max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">

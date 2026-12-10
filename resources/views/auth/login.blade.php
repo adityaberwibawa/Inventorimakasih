@@ -7,7 +7,7 @@
         <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white shadow-sm">I</span>
         <div>
             <p class="text-lg font-bold leading-tight text-slate-900">Inventorimakasih</p>
-            <p class="text-xs text-slate-500">Sistem Manajemen Inventaris</p>
+            <p class="text-xs text-slate-600">Sistem Manajemen Inventaris</p>
         </div>
     </div>
 

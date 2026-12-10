@@ -123,7 +123,7 @@
 
     <div>
         <label for="deskripsi" class="mb-1.5 block text-sm font-semibold text-slate-700">
-            Deskripsi <span class="font-normal text-slate-400">(opsional)</span>
+            Deskripsi <span class="font-normal text-slate-500">(opsional)</span>
         </label>
         <textarea
             id="deskripsi"
@@ -140,13 +140,13 @@
             @else
                 <span></span>
             @enderror
-            <p class="text-xs text-slate-400"><span data-char-output>{{ mb_strlen((string) old('deskripsi', $barang->deskripsi)) }}</span>/5000</p>
+            <p class="text-xs text-slate-500"><span data-char-output>{{ mb_strlen((string) old('deskripsi', $barang->deskripsi)) }}</span>/5000</p>
         </div>
     </div>
 
     <div>
         <label for="gambar" class="mb-1.5 block text-sm font-semibold text-slate-700">
-            Foto <span class="font-normal text-slate-400">(opsional)</span>
+            Foto <span class="font-normal text-slate-500">(opsional)</span>
         </label>
 
         @if ($barang->exists && filled($barang->gambar))
@@ -169,7 +169,7 @@
             class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm outline-none transition file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             @if ($errors->has('gambar')) aria-invalid="true" aria-describedby="gambar-error" @endif
         >
-        <p class="mt-1.5 text-xs text-slate-400">JPG, PNG, atau WEBP. Maksimal 2 MB.</p>
+        <p class="mt-1.5 text-xs text-slate-500">JPG, PNG, atau WEBP. Maksimal 2 MB.</p>
         @error('gambar')
             <p id="gambar-error" class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>
         @enderror

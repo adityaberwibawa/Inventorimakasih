@@ -19,7 +19,7 @@
     <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
             <h1 class="text-2xl font-bold text-slate-900">Daftar Barang</h1>
-            <p class="mt-1 text-sm text-slate-500">Pantau stok, nilai inventaris, dan barang yang perlu di-restock.</p>
+            <p class="mt-1 text-sm text-slate-600">Pantau stok, nilai inventaris, dan barang yang perlu di-restock.</p>
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ $exportUrl }}"
@@ -77,7 +77,7 @@
                     name="q"
                     value="{{ $filters['q'] }}"
                     placeholder="Nama, deskripsi, atau kategori..."
-                    class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm shadow-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm shadow-sm outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 >
             </div>
 
@@ -265,7 +265,7 @@
                             <div class="flex min-w-0 items-start gap-3">
                                 <x-barang-photo :barang="$item" />
                                 <div class="min-w-0">
-                                    <p class="font-mono text-[11px] font-semibold text-slate-400">
+                                    <p class="font-mono text-[11px] font-semibold text-slate-500">
                                         {{ $item->kode }}
                                     </p>
                                     <h2 class="mt-0.5 truncate font-semibold text-slate-900">{{ $item->nama }}</h2>
@@ -281,11 +281,11 @@
 
                         <dl class="grid grid-cols-2 gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs">
                             <div>
-                                <dt class="text-slate-400">Harga</dt>
+                                <dt class="text-slate-500">Harga</dt>
                                 <dd class="mt-0.5 font-semibold text-slate-700">{{ rupiah($item->harga) }}</dd>
                             </div>
                             <div>
-                                <dt class="text-slate-400">Nilai stok</dt>
+                                <dt class="text-slate-500">Nilai stok</dt>
                                 <dd class="mt-0.5 font-semibold text-slate-700">{{ rupiah($item->stok * (float) $item->harga) }}</dd>
                             </div>
                         </dl>
