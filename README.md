@@ -1,306 +1,263 @@
 # Inventorimakasih
 
-Sistem manajemen inventaris barang berbasis **PHP MVC** untuk mengelola kategori dan barang. Aplikasi menyediakan CRUD kategori dan barang, validasi input di controller, flash message, pencarian, filter stok, pagination, serta export CSV.
+Aplikasi manajemen inventaris barang dengan antarmuka web dan API JSON. Dibangun dengan Laravel 13 dan autentikasi JWT dari `tymon/jwt-auth`.
 
 ## Fitur
 
-- CRUD kategori
-- CRUD barang dengan relasi kategori
-- Daftar barang dengan nama kategori (JOIN)
-- Ringkasan inventaris: total barang, total kategori, nilai stok, dan barang yang perlu restock
-- Pencarian nama/deskripsi/kategori
-- Filter kategori dan status stok (habis, menipis, aman, perlu restock)
-- Sort dan pagination
-- Badge status stok otomatis
-- Export CSV sesuai filter aktif
-- Flash message sukses/error
-- Validasi input di controller
-- Proteksi CSRF pada semua form POST
-- Input harga menerima koma desimal (`15,5` → `15.50`)
-- Layout responsif dengan Tailwind CSS
+- Login web memakai JWT di cookie httpOnly; API memakai Bearer token.
+- CRUD barang dan kategori dengan validasi berbahasa Indonesia.
+- Filter barang: pencarian nama/deskripsi/kategori, kategori, status stok (habis, menipis, aman, perlu restock), urutan, dan arah.
+- Statistik total barang, total kategori, nilai stok, dan jumlah barang yang perlu restock. Ambang stok menipis adalah 5.
+- Export CSV sesuai filter aktif, dengan BOM UTF-8 dan delimiter `;`.
+- Foto barang: unggah JPG/PNG/WEBP maksimal 2 MB, ganti foto, hapus foto, dan pembersihan file lama.
+- Pagination 10 barang per halaman, empty state, dan flash message.
 
-## Teknologi
+## Stack
 
-- PHP 8.1+ (tanpa framework)
-- MySQL/MariaDB
-- PDO dengan prepared statement
-- Tailwind CSS (CDN)
-- HTML, CSS, JavaScript vanilla
+- PHP 8.3 atau lebih baru
+- Laravel 13
+- MySQL 8 (test memakai SQLite in-memory)
+- Tailwind CSS 3, CSS terkompilasi di `public/assets/css/tailwind.css`
+- `tymon/jwt-auth` 2.3
 
 ## Kebutuhan
 
-- PHP >= 8.1
-- Ekstensi `pdo_mysql`
-- MySQL/MariaDB
-- XAMPP/Laragon (disarankan) atau PHP built-in server
-- Koneksi internet untuk Tailwind CDN saat demo
+- PHP 8.3+ dengan ekstensi standar Laravel
+- Composer 2
+- MySQL 8, atau SQLite bila ingin database file
 
-Cek versi PHP:
-
-```bash
-php -v
-```
-
-## Struktur Folder
-
-```text
-Inventorimakasih/
-├── public/
-│   ├── index.php
-│   ├── router.php
-│   ├── .htaccess
-│   └── assets/
-│       ├── css/style.css
-│       └── js/script.js
-├── app/
-│   ├── Controllers/
-│   │   ├── Controller.php
-│   │   ├── BarangController.php
-│   │   └── KategoriController.php
-│   ├── Models/
-│   │   ├── Model.php
-│   │   ├── Barang.php
-│   │   └── Kategori.php
-│   ├── Views/
-│   │   ├── layouts/
-│   │   ├── barang/
-│   │   ├── kategori/
-│   │   └── errors/
-│   └── Core/
-│       ├── Router.php
-│       ├── Database.php
-│       └── Helper.php
-├── config/
-│   └── database.php
-├── database/
-│   ├── Inventorimakasih.sql
-│   └── seed_demo.sql
-├── .gitignore
-└── README.md
-```
+Tidak perlu Node.js atau npm untuk menjalankan aplikasi. Node hanya diperlukan bila mengubah class Tailwind dan ingin membangun ulang CSS.
 
 ## Instalasi
 
-### 1. Siapkan project
-
-Letakkan folder project di dalam `htdocs` XAMPP:
-
-```text
-C:\xampp\htdocs\Inventorimakasih
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan jwt:secret
 ```
 
-Atau clone repository:
+Atur koneksi database di `.env`:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=inventorimakasih
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Lalu jalankan:
 
 ```bash
-git clone <url-repository> Inventorimakasih
+php artisan migrate:fresh --seed
+php artisan storage:link
+php artisan serve
 ```
 
-### 2. Import database
+Buka `http://127.0.0.1:8000`.
 
-1. Jalankan **Apache** dan **MySQL** dari XAMPP Control Panel.
-2. Buka `http://localhost/phpmyadmin`.
-3. Import `database/Inventorimakasih.sql`. File ini membuat database `inventorimakasih`, tabel, relasi, dan data awal.
-4. Opsional: import `database/seed_demo.sql` untuk menambah data demo (pagination dan badge stok).
+Samakan `APP_URL` di `.env` dengan alamat yang dipakai. URL foto mengikuti nilai tersebut.
 
-Lewat terminal:
+## Mengubah gaya Tailwind
+
+CSS hasil kompilasi sudah ada di `public/assets/css/tailwind.css`, jadi aplikasi tidak memuat Tailwind dari CDN. Setelah mengubah class di `resources/views`, bangun ulang:
 
 ```bash
-mysql -u root < database/Inventorimakasih.sql
-mysql -u root inventorimakasih < database/seed_demo.sql
+npx --yes tailwindcss@3.4.17 -i resources/css/tailwind.css -o public/assets/css/tailwind.css --content "./resources/views/**/*.blade.php" --minify
 ```
 
-Di PowerShell, redirection `<` tidak didukung. Gunakan phpMyAdmin atau:
+## Akun demo
 
-```powershell
-Get-Content database\Inventorimakasih.sql | C:\xampp\mysql\bin\mysql.exe -u root
-Get-Content database\seed_demo.sql | C:\xampp\mysql\bin\mysql.exe -u root inventorimakasih
-```
+| Email | Password |
+| --- | --- |
+| `admin@inventorimakasih.test` | `password` |
 
-### 3. Konfigurasi database
+Seeder membuat 1 akun admin, 6 kategori, dan 21 barang.
 
-Sesuaikan `config/database.php` dengan environment lokal:
+## Tangkapan layar
 
-```php
-return [
-    'host' => '127.0.0.1',
-    'port' => 3306,
-    'database' => 'inventorimakasih',
-    'username' => 'root',
-    'password' => '',
-    'charset' => 'utf8mb4',
-];
-```
+**Halaman login**
 
-### 4. Jalankan aplikasi
+![Halaman login](docs/screenshots/login.png)
 
-#### Opsi A — XAMPP/Apache (disarankan)
+**Daftar barang: statistik, filter, tabel, dan pagination**
 
-Buka:
+![Daftar barang](docs/screenshots/daftar-barang.png)
 
-```text
-http://localhost/Inventorimakasih/public/
-```
+**Form edit barang dengan pratinjau foto**
 
-Pastikan `mod_rewrite` Apache aktif dan `AllowOverride All` diizinkan untuk folder `htdocs`. File `public/.htaccess` sudah menangani routing.
+![Form barang dengan foto](docs/screenshots/form-barang-foto.png)
 
-#### Opsi B — PHP built-in server
+**Daftar kategori**
 
-Dari root project:
+![Daftar kategori](docs/screenshots/kategori.png)
 
-```bash
-php -S localhost:8000 -t public public/router.php
-```
+**Tampilan mobile (390px)**
 
-Buka:
+![Daftar barang di mobile](docs/screenshots/daftar-barang-mobile.png)
 
-```text
-http://localhost:8000/
-```
+## Rute web
 
-`public/router.php` diperlukan agar route seperti `/barang` tetap bekerja dan file statis (CSS/JS) tetap disajikan.
-
-## Rute
-
-| Method | URL | Keterangan |
-|---|---|---|
-| GET | `/` atau `/barang` | Daftar barang |
-| GET | `/barang/tambah` | Form tambah barang |
-| POST | `/barang/simpan` | Proses simpan barang |
-| GET | `/barang/edit/{id}` | Form edit barang |
-| POST | `/barang/update` | Proses update barang |
-| POST | `/barang/hapus` | Proses hapus barang |
+| Method | URI | Keterangan |
+| --- | --- | --- |
+| GET | `/login` | Halaman login |
+| POST | `/login` | Proses login |
+| POST | `/logout` | Logout dan hapus cookie JWT |
+| GET | `/barang` | Daftar barang, filter, statistik |
+| GET | `/barang/create` | Form tambah barang |
+| POST | `/barang` | Simpan barang |
+| GET | `/barang/{barang}/edit` | Form edit barang |
+| PUT | `/barang/{barang}` | Simpan perubahan barang |
+| DELETE | `/barang/{barang}` | Hapus barang |
 | GET | `/barang/export` | Export CSV sesuai filter |
 | GET | `/kategori` | Daftar kategori |
-| GET | `/kategori/tambah` | Form tambah kategori |
-| POST | `/kategori/simpan` | Proses simpan kategori |
-| GET | `/kategori/edit/{id}` | Form edit kategori |
-| POST | `/kategori/update` | Proses update kategori |
-| POST | `/kategori/hapus` | Proses hapus kategori |
+| GET | `/kategori/create` | Form tambah kategori |
+| POST | `/kategori` | Simpan kategori |
+| GET | `/kategori/{kategori}/edit` | Form edit kategori |
+| PUT | `/kategori/{kategori}` | Simpan perubahan kategori |
+| DELETE | `/kategori/{kategori}` | Hapus kategori |
 
-## Skema Database
+Semua rute selain login membutuhkan autentikasi.
 
-```mermaid
-erDiagram
-    kategori ||--o{ barang : memiliki
-    kategori {
-        int id PK
-        varchar nama
-        text deskripsi
-        timestamp created_at
-    }
-    barang {
-        int id PK
-        varchar nama
-        int kategori_id FK
-        int stok
-        decimal harga
-        text deskripsi
-        timestamp created_at
-    }
+## API
+
+Endpoint API memakai prefix `/api`. Kecuali register dan login, sertakan header:
+
+```
+Authorization: Bearer <token>
+Accept: application/json
 ```
 
-Relasi `barang.kategori_id` memakai `ON DELETE RESTRICT`, sehingga kategori yang masih memiliki barang tidak dapat dihapus.
+| Method | Endpoint | Keterangan |
+| --- | --- | --- |
+| POST | `/api/auth/register` | Daftar akun |
+| POST | `/api/auth/login` | Ambil access token |
+| GET | `/api/auth/me` | Data pengguna aktif |
+| POST | `/api/auth/logout` | Cabut token |
+| POST | `/api/auth/refresh` | Perbarui token |
+| GET | `/api/kategori` | Daftar kategori |
+| POST | `/api/kategori` | Tambah kategori |
+| GET | `/api/kategori/{id}` | Detail kategori |
+| PUT | `/api/kategori/{id}` | Ubah kategori |
+| DELETE | `/api/kategori/{id}` | Hapus kategori |
+| GET | `/api/barang` | Daftar barang dengan filter dan pagination |
+| POST | `/api/barang` | Tambah barang, mendukung multipart |
+| GET | `/api/barang/{id}` | Detail barang |
+| PUT | `/api/barang/{id}` | Ubah barang |
+| POST | `/api/barang/{id}` | Ubah barang lewat multipart |
+| DELETE | `/api/barang/{id}` | Hapus barang |
 
-## Validasi
+Filter yang didukung `GET /api/barang`: `q`, `kategori`, `status` (`habis`, `menipis`, `aman`, `restock`), `sort` (`created_at`, `nama`, `stok`, `harga`), `dir` (`ASC`, `DESC`), `per_page` (1 sampai 100), dan `page`.
 
-### Barang
+### Login
 
-| Field | Aturan |
-|---|---|
-| `nama` | Wajib, maksimal 150 karakter |
-| `kategori_id` | Wajib, integer >= 1, harus ada di tabel kategori |
-| `stok` | Wajib, bilangan bulat 0–1.000.000 |
-| `harga` | Wajib, angka 0–9.999.999.999,99. Koma desimal diterima: `15,5` disimpan sebagai `15.50` |
-| `deskripsi` | Opsional, maksimal 5.000 karakter |
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{"email":"admin@inventorimakasih.test","password":"password"}'
+```
 
-### Kategori
+Respons berisi `access_token`, `token_type`, `expires_in`, dan `user`. Simpan token:
 
-| Field | Aturan |
-|---|---|
-| `nama` | Wajib, maksimal 100 karakter |
-| `deskripsi` | Opsional, maksimal 5.000 karakter |
+```bash
+export TOKEN="token-dari-respons"
+```
 
-Jika validasi gagal, form ditampilkan kembali dengan pesan error per field dan input lama tetap tersimpan.
+### Daftar barang
 
-## Alur Kerja Git
+```bash
+curl -s "http://127.0.0.1:8000/api/barang?status=restock&sort=stok&dir=ASC&per_page=10" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json"
+```
 
-1. Buat branch dari `main`:
-   - `feature/barang-crud`
-   - `feature/ui-integrasi`
-2. Commit dengan pesan yang jelas:
-   - `feat: add barang model with kategori join`
-   - `feat: add barang controller crud with validation`
-   - `feat: add barang views`
-   - `feat: add inventory summary search filter pagination`
-   - `feat: export barang to csv`
-   - `docs: add readme and demo guide`
-3. Push branch dan buat Pull Request ke `main`.
-4. Minta anggota lain review dan approve.
-5. Jangan push langsung ke `main`.
+Respons berisi `data` dan `meta` (`total`, `per_page`, `current_page`, `last_page`).
 
-## Checklist Demo
+### Tambah barang dengan foto
 
-- [ ] Buka `/barang` dan tunjukkan summary cards.
-- [ ] Cari barang berdasarkan nama/kategori.
-- [ ] Filter status **Perlu Restock**.
-- [ ] Ubah sort dan pagination.
-- [ ] Tambah barang dengan input tidak valid, tunjukkan error inline.
-- [ ] Perbaiki input dan simpan, tunjukkan flash sukses.
-- [ ] Edit stok menjadi 0, tunjukkan badge **Habis** dan flash warning.
-- [ ] Hapus barang dan tunjukkan flash sukses.
-- [ ] Tambah kategori baru, lalu pastikan muncul di dropdown barang.
-- [ ] Export CSV dan buka di Excel.
-- [ ] Coba hapus kategori yang masih memiliki barang (harus ditolak).
-- [ ] Tambah barang dengan harga pakai koma (`15,5`) — tersimpan sebagai `15.50`.
-- [ ] Tunjukkan proteksi CSRF: kirim POST tanpa token → halaman 419.
-- [ ] Buka tampilan mobile.
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/barang \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json" \
+  -F "nama=Kamera" \
+  -F "kategori_id=1" \
+  -F "stok=3" \
+  -F "harga=4500000" \
+  -F "deskripsi=Kamera mirrorless." \
+  -F "gambar=@foto.jpg"
+```
+
+Respons `201` dan menyertakan `gambar_url`.
+
+### Ubah barang lewat multipart
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/barang/1 \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json" \
+  -F "_method=PUT" \
+  -F "nama=Kamera Baru" \
+  -F "kategori_id=1" \
+  -F "stok=5" \
+  -F "harga=4700000"
+```
+
+### Hapus barang
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" -X DELETE \
+  http://127.0.0.1:8000/api/barang/1 \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json"
+```
+
+Respons `204`.
+
+## Upload foto
+
+- Format: JPG, JPEG, PNG, WEBP.
+- Ukuran maksimal 2 MB.
+- File disimpan di `storage/app/public/barang`.
+- URL publik: `/storage/barang/...` setelah `php artisan storage:link`.
+- Saat foto diganti, file lama dihapus. Saat barang dihapus, fotonya juga dihapus.
+- Centang `hapus_gambar` di form edit untuk menghapus foto tanpa menggantinya.
+- File bukan gambar atau lebih dari 2 MB menghasilkan error validasi `422` pada API dan pesan error di form web.
+
+## Keamanan
+
+- JWT web disimpan di cookie httpOnly dan SameSite Lax, sehingga tidak bisa dibaca JavaScript.
+- API memakai Bearer token. Token kedaluwarsa setelah 60 menit; login ulang untuk memperbarui.
+- Semua form web memakai CSRF token Laravel.
+- Password di-hash dengan bcrypt.
+- Pencarian `q` meng-escape wildcard LIKE (`%`, `_`, `!`).
+- Export CSV memberi prefix `'` pada sel yang diawali `=`, `+`, `-`, atau `@` untuk mencegah formula injection.
+- Validasi dan otorisasi dilakukan di server. Route web dan API dilindungi middleware `auth`.
+
+Endpoint register API terbuka untuk keperluan demo. Di produksi, tutup endpoint ini atau tambahkan aturan pendaftaran.
+
+## Test
+
+```bash
+php artisan test
+```
+
+Test memakai SQLite in-memory dan `Storage::fake('public')`, jadi tidak mengubah database MySQL atau file storage asli.
+
+Cakupan test:
+
+- `AuthTest`: login web, cookie JWT, logout, login API, akses tanpa token.
+- `KategoriTest`: CRUD kategori web dan API, kategori terpakai tidak bisa dihapus.
+- `BarangTest`: index, filter/statistik, validasi, create/update/delete, export CSV, CRUD API.
+- `BarangUploadTest`: unggah, ganti, hapus foto, validasi mime/ukuran, pembersihan file gagal simpan.
+- `ModelTest`: relasi, kode barang, filter stok, escape LIKE.
 
 ## Troubleshooting
 
-### `SQLSTATE[HY000] [2002] Connection refused`
-
-MySQL belum berjalan. Jalankan MySQL dari XAMPP Control Panel, lalu cek `config/database.php`.
-
-### Halaman `/barang` 404
-
-- Jika memakai Apache: pastikan `mod_rewrite` aktif dan `.htaccess` diizinkan.
-- Jika memakai PHP built-in server: jalankan dengan `public/router.php` seperti pada Opsi B.
-
-### Tampilan tidak ber-style
-
-Tailwind masih dimuat dari CDN, sehingga membutuhkan koneksi internet. Cek juga Console browser untuk error jaringan.
-
-### `Class "App\..." not found`
-
-Pastikan file berada di folder yang sesuai dengan namespace, dan aplikasi dijalankan dari root project. Autoloader ada di `public/index.php`.
-
-### Port 8000 sudah dipakai
-
-Gunakan port lain:
-
-```bash
-php -S localhost:8001 -t public public/router.php
-```
-
-### Tidak bisa menghapus kategori
-
-Jika kategori masih memiliki barang, database menolak penghapusan karena foreign key `ON DELETE RESTRICT`. Pindahkan atau hapus barang terlebih dahulu.
-
-## Catatan Keamanan
-
-- Semua query menggunakan PDO prepared statement.
-- Output di-escape dengan `e()` untuk mencegah XSS.
-- Semua form POST menyertakan token CSRF (`csrf_input()`); POST tanpa token valid ditolak dengan HTTP 419.
-- Pencarian meng-escape wildcard LIKE (`%`, `_`) agar dicari sebagai teks literal.
-- Sort column dan arah dibatasi dengan whitelist.
-- Export CSV menetralkan sel yang diawali karakter formula (`=`, `+`, `-`, `@`).
-- Aplikasi ini belum memiliki autentikasi/otorisasi karena di luar cakupan tugas.
-
-## Pembagian Tugas
-
-- **Anggota A** — foundation MVC, database, router, base controller/model, CRUD kategori, validasi dasar, layout; review PR & hardening (proteksi CSRF, escape wildcard pencarian, dedup kode, normalisasi harga koma desimal).
-- **Anggota B** — CRUD barang, validasi barang, flash message, summary cards, pencarian/filter/pagination, badge stok, export CSV, responsive UI, README.
-
-## Lisensi
-
-Dibuat untuk tugas mata kuliah **Pemrograman Web**.
+- `419 Page Expired`: muat ulang halaman login lalu coba lagi. Cookie sesi mungkin sudah kedaluwarsa.
+- Login berhasil tetapi kembali ke halaman login: jalankan `php artisan config:clear`, lalu pastikan `JWT_SECRET` terisi dari `php artisan jwt:secret`.
+- Foto tidak muncul: jalankan `php artisan storage:link` dan pastikan `APP_URL` sesuai alamat aplikasi.
+- `Connection refused` ke MySQL: nyalakan MySQL/MariaDB, lalu cek `DB_HOST`, `DB_PORT`, dan kredensial di `.env`.
+- Di Linux, izin tulis dibutuhkan untuk `storage` dan `bootstrap/cache`.
