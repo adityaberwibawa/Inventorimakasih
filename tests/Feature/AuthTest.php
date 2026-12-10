@@ -5,11 +5,12 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Testing\TestResponse;
+use Tests\Concerns\AuthenticatesJwt;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
 {
+    use AuthenticatesJwt;
     use RefreshDatabase;
 
     private function user(): User
@@ -19,17 +20,6 @@ class AuthTest extends TestCase
             'email' => 'admin@inventorimakasih.test',
             'password' => 'password',
         ]);
-    }
-
-    private function encryptedJwtCookie(TestResponse $response): string
-    {
-        foreach ($response->headers->getCookies() as $cookie) {
-            if ($cookie->getName() === 'jwt_token') {
-                return $cookie->getValue();
-            }
-        }
-
-        $this->fail('Cookie jwt_token tidak ditemukan pada respons.');
     }
 
     public function test_guest_is_redirected_to_login(): void
@@ -49,7 +39,11 @@ class AuthTest extends TestCase
         $response->assertRedirect('/barang');
         $response->assertCookie('jwt_token');
 
-        $this->withUnencryptedCookie('jwt_token', $this->encryptedJwtCookie($response))
+        // Tanpa cookie, request berikutnya harus ditolak: bukti cookie yang bekerja.
+        $this->defaultCookies = [];
+        $this->get('/barang')->assertRedirect('/login');
+
+        $this->withUnencryptedCookie('jwt_token', $this->jwtCookie($response))
             ->get('/barang')
             ->assertOk();
     }
@@ -68,34 +62,27 @@ class AuthTest extends TestCase
 
     public function test_web_logout_clears_cookie(): void
     {
-        $this->user();
+        $user = $this->user();
 
         $login = $this->post('/login', [
-            'email' => 'admin@inventorimakasih.test',
+            'email' => $user->email,
             'password' => 'password',
         ]);
 
-        $this->withUnencryptedCookie('jwt_token', $this->encryptedJwtCookie($login))
+        $this->withUnencryptedCookie('jwt_token', $this->jwtCookie($login))
             ->post('/logout')
             ->assertRedirect('/login')
             ->assertCookieExpired('jwt_token');
 
+        $this->defaultCookies = [];
         $this->get('/barang')->assertRedirect('/login');
     }
 
     public function test_api_login_returns_token_and_me_works(): void
     {
-        $this->user();
+        $token = $this->apiLogin($this->user());
 
-        $login = $this->postJson('/api/auth/login', [
-            'email' => 'admin@inventorimakasih.test',
-            'password' => 'password',
-        ]);
-
-        $login->assertOk()
-            ->assertJsonStructure(['access_token', 'token_type', 'expires_in', 'user']);
-
-        $this->withHeader('Authorization', 'Bearer '.$login->json('access_token'))
+        $this->apiAs($token)
             ->getJson('/api/auth/me')
             ->assertOk()
             ->assertJsonPath('email', 'admin@inventorimakasih.test');

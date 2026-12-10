@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KategoriController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -16,5 +17,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/', fn () => redirect()->route('barang.index'));
 
     Route::get('/barang', fn () => 'Daftar barang')->name('barang.index');
-    Route::get('/kategori', fn () => 'Daftar kategori')->name('kategori.index');
+    Route::resource('kategori', KategoriController::class)->except('show');
 });
