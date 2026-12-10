@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+﻿document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-flash]').forEach((flash) => {
         const closeButton = flash.querySelector('[data-flash-close]');
 
