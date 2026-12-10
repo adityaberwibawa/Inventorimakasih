@@ -31,7 +31,7 @@ Konteks: tugas mata kuliah Pemrograman Web. Satu pengguna berperan sebagai admin
 - Halaman register di web. Akun dibuat lewat seeder; endpoint register hanya ada di API untuk demo.
 - S3 atau disk selain `public`. Tanpa resize/thumbnail; file asli disajikan (maks 2 MB).
 - Mempertahankan URL lama (`/barang/tambah`, `/barang/simpan`). URL mengikuti konvensi Laravel.
-- Build pipeline frontend (Vite/Tailwind CLI). Tetap Tailwind CDN seperti aplikasi sekarang.
+- Build pipeline frontend (Vite) saat menjalankan aplikasi. CSS Tailwind dikompilasi sekali ke aset statis.
 - Folder `legacy/`. Kode lama tetap ada di riwayat Git.
 
 ## Constraints
@@ -79,8 +79,8 @@ Seeder: 1 akun admin (`admin@inventorimakasih.test` / `password`), 6 kategori, 2
 - Middleware `JwtFromCookie` ditambahkan ke grup `web`: jika tidak ada header Authorization dan cookie `jwt_token` ada, isi header `Authorization: Bearer <token>`. Semua route inventaris memakai middleware `auth`.
 - Tamu di route web diarahkan ke `/login`. Request `api/*` yang tidak terautentikasi mendapat 401 JSON (`shouldRenderJsonWhen` untuk `api/*`).
 - **API**:
-  - `POST /api/auth/register` (name, email, password, password_confirmation) → token + user.
-  - `POST /api/auth/login` → `{access_token, token_type, expires_in, user}`.
+  - `POST /api/auth/register` (name, email, password, password_confirmation) â†’ token + user.
+  - `POST /api/auth/login` â†’ `{access_token, token_type, expires_in, user}`.
   - Di dalam `auth:api`: `GET /api/auth/me`, `POST /api/auth/logout`, `POST /api/auth/refresh`.
 - Sesi Laravel tetap aktif hanya untuk flash message dan CSRF. Identitas pengguna selalu berasal dari JWT, bukan session.
 
@@ -164,8 +164,8 @@ Perilaku yang dipertahankan:
 
 - Kolom `gambar` menyimpan path relatif, mis. `barang/abc123.jpg`.
 - `php artisan storage:link` menghubungkan `public/storage` ke `storage/app/public`.
-- Simpan: validasi → simpan file → buat row. Jika insert gagal, file yang baru disimpan dihapus.
-- Update: simpan file baru → update row → hapus file lama hanya jika path berubah. `hapus_gambar=1` mengosongkan kolom dan menghapus file.
+- Simpan: validasi â†’ simpan file â†’ buat row. Jika insert gagal, file yang baru disimpan dihapus.
+- Update: simpan file baru â†’ update row â†’ hapus file lama hanya jika path berubah. `hapus_gambar=1` mengosongkan kolom dan menghapus file.
 - Hapus barang: event model `deleting` menghapus file.
 - Nama file acak dari Laravel, bukan nama asli pengguna.
 - Web: input file `accept="image/jpeg,image/png,image/webp"` dengan teks bantuan format dan batas ukuran; thumbnail 40x40 di daftar dengan `width`, `height`, dan `alt`; tautan ke gambar penuh; pratinjau gambar saat ini di form edit.
@@ -175,10 +175,10 @@ Perilaku yang dipertahankan:
 
 - Layout Blade `resources/views/layouts/app.blade.php`: header dan navigasi sama seperti sekarang, ditambah email pengguna dan tombol keluar. Partial flash, footer.
 - Halaman: `auth/login`, `barang/index|create|edit` + partial form, `kategori/index|create|edit` + partial form, `errors/419`, `errors/404`.
-- Aset: `public/assets/css/style.css` dan `public/assets/js/script.js` disalin dari aplikasi lama (Tailwind CDN tetap).
+- Aset: `public/assets/css/tailwind.css` (hasil kompilasi), `public/assets/css/style.css`, dan `public/assets/js/script.js`.
 - Komponen: alert flash, kartu statistik, badge stok, pagination Tailwind, pesan error per field.
 - Empty state untuk daftar kosong. Loading state: tombol submit nonaktif saat form dikirim (vanilla JS yang sudah ada). Error state: halaman 404/419 dan error validasi.
-- Aksesibilitas: label terlihat, focus ring, target sentuh 44px, `alt` gambar, `lang="id"`, landmark, satu `h1` per halaman.
+- Aksesibilitas: label terlihat, focus ring, `alt` gambar, `lang="id"`, landmark, satu `h1` per halaman. Target sentuh 44px diterapkan pada kontrol utama; tombol aksi tabel/kartu mempertahankan ukuran lama.
 
 ### Konfigurasi
 
@@ -209,15 +209,26 @@ Test memakai SQLite in-memory (`phpunit.xml` default Laravel) dan `Storage::fake
 - Tamu diarahkan ke `/login`; login, logout, dan redirect kembali bekerja.
 - CRUD kategori dan barang lengkap dengan validasi dan flash seperti versi lama.
 - Foto barang tampil; ganti/hapus foto membersihkan storage; ganti/hapus barang membersihkan file.
-- Alur API dengan curl berhasil: login → token → CRUD; tanpa token 401 JSON.
+- Alur API dengan curl berhasil: login -> token -> CRUD; tanpa token 401 JSON.
 - `php artisan test` lulus. Tidak butuh `npm install`.
 - README memuat setup, akun demo, contoh API, batas upload, dan catatan keamanan.
 
 ## Keputusan yang saya ambil
 
 - Nama tabel dan URL Indonesia dipertahankan, bukan diterjemahkan ke Inggris.
-- Tailwind tetap via CDN agar tidak perlu build frontend.
+- Tailwind memakai CSS terkompilasi yang di-commit; tidak perlu build frontend untuk menjalankan aplikasi.
 - Tanpa halaman register web; akun admin dari seeder, register hanya di API.
 - TTL token 60 menit; web tidak melakukan refresh otomatis, pengguna login ulang.
 - Gambar disajikan apa adanya (maks 2 MB), tanpa resize.
 - Endpoint API register dibuka tanpa pembatasan role karena ini demo; dicatat di README.
+
+## Catatan implementasi
+
+- Seeder berisi 21 barang, mengikuti data SQL versi lama. Rencana awal menyebut 23 barang, tetapi angka 21 yang dipakai agar data demo sama dengan aplikasi sebelumnya.
+- URL web memakai resource route Laravel (`/barang/create`, `/barang/{id}/edit`) dan method `PUT`/`DELETE`. Versi lama memakai `/barang/tambah`, `/barang/edit/{id}`, dan `/barang/hapus`. Teks, ukuran, dan struktur tampilan tetap dipertahankan.
+- Middleware `JwtFromCookie` ditempatkan tepat setelah `EncryptCookies` lewat priority list Laravel. Tanpa urutan ini, middleware `auth` berjalan lebih dulu dan cookie JWT yang masih terenkripsi tidak terbaca.
+- `BarangValidationTest` dan `ExportTest` digabung ke `BarangTest`. Total ada 35 test: `AuthTest` 7, `KategoriTest` 7, `BarangTest` 9, `BarangUploadTest` 8, dan `ModelTest` 4.
+- Thumbnail dan placeholder foto memakai Blade component `resources/views/components/barang-photo.blade.php` agar markup tabel desktop dan kartu mobile tidak duplikat.
+- Target sentuh 44px tidak dipaksakan pada tombol aksi tabel/kartu dan pagination; ukurannya dipertahankan seperti UI lama demi paritas visual. Kontras teks tetap memenuhi WCAG AA setelah penyesuaian `text-slate-400`/`text-slate-500` pada latar terang.
+- Selama delivery gate, dev server port 8000 dipakai proyek lain; verifikasi akhir dijalankan di port 8010 dengan `APP_URL` sementara. Tidak ada perubahan konfigurasi tetap.
+- Tailwind Play CDN diganti CSS terkompilasi di `public/assets/css/tailwind.css` (input `resources/css/tailwind.css`) agar tidak ada script pihak ketiga yang memblokir render dan aplikasi tetap tampil tanpa internet. Runtime tidak membutuhkan Node; rebuild hanya perlu saat class Tailwind berubah.
