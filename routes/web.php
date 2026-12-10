@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BarangController;
 use App\Http\Controllers\KategoriController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,7 @@ Route::post('/logout', [AuthController::class, 'destroy'])
 Route::middleware('auth')->group(function () {
     Route::get('/', fn () => redirect()->route('barang.index'));
 
-    Route::get('/barang', fn () => 'Daftar barang')->name('barang.index');
+    Route::get('barang/export', [BarangController::class, 'export'])->name('barang.export');
+    Route::resource('barang', BarangController::class)->except('show');
     Route::resource('kategori', KategoriController::class)->except('show');
 });
