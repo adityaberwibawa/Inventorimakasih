@@ -76,6 +76,28 @@ npx --yes tailwindcss@3.4.17 -i resources/css/tailwind.css -o public/assets/css/
 
 Seeder membuat 1 akun admin, 6 kategori, dan 21 barang.
 
+## Tangkapan layar
+
+**Halaman login**
+
+![Halaman login](docs/screenshots/login.png)
+
+**Daftar barang: statistik, filter, tabel, dan pagination**
+
+![Daftar barang](docs/screenshots/daftar-barang.png)
+
+**Form edit barang dengan pratinjau foto**
+
+![Form barang dengan foto](docs/screenshots/form-barang-foto.png)
+
+**Daftar kategori**
+
+![Daftar kategori](docs/screenshots/kategori.png)
+
+**Tampilan mobile (390px)**
+
+![Daftar barang di mobile](docs/screenshots/daftar-barang-mobile.png)
+
 ## Rute web
 
 | Method | URI | Keterangan |
