@@ -198,6 +198,7 @@
                         <tr>
                             <th scope="col" class="px-4 py-3">No</th>
                             <th scope="col" class="px-4 py-3">Kode</th>
+                            <th scope="col" class="px-4 py-3">Foto</th>
                             <th scope="col" class="px-4 py-3">Barang</th>
                             <th scope="col" class="px-4 py-3">Kategori</th>
                             <th scope="col" class="px-4 py-3">Stok</th>
@@ -214,6 +215,9 @@
                                     <span class="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slate-600">
                                         {{ $item->kode }}
                                     </span>
+                                </td>
+                                <td class="px-4 py-4">
+                                    <x-barang-photo :barang="$item" />
                                 </td>
                                 <td class="px-4 py-4">
                                     <p class="font-semibold text-slate-900">{{ $item->nama }}</p>
@@ -258,12 +262,15 @@
                 @foreach ($barang as $item)
                     <article class="space-y-3 p-4">
                         <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <p class="font-mono text-[11px] font-semibold text-slate-400">
-                                    {{ $item->kode }}
-                                </p>
-                                <h2 class="mt-0.5 truncate font-semibold text-slate-900">{{ $item->nama }}</h2>
-                                <p class="mt-0.5 text-xs text-slate-500">{{ $item->kategori->nama }}</p>
+                            <div class="flex min-w-0 items-start gap-3">
+                                <x-barang-photo :barang="$item" />
+                                <div class="min-w-0">
+                                    <p class="font-mono text-[11px] font-semibold text-slate-400">
+                                        {{ $item->kode }}
+                                    </p>
+                                    <h2 class="mt-0.5 truncate font-semibold text-slate-900">{{ $item->nama }}</h2>
+                                    <p class="mt-0.5 text-xs text-slate-500">{{ $item->kategori->nama }}</p>
+                                </div>
                             </div>
                             <x-stock-badge :stok="$item->stok" :threshold="$lowStockThreshold" class="shrink-0" />
                         </div>

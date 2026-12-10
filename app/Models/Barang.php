@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class Barang extends Model
 {
@@ -20,7 +21,7 @@ class Barang extends Model
 
     protected $fillable = ['nama', 'kategori_id', 'stok', 'harga', 'deskripsi', 'gambar'];
 
-    protected $appends = ['kode'];
+    protected $appends = ['kode', 'gambar_url'];
 
     protected function casts(): array
     {
@@ -28,6 +29,15 @@ class Barang extends Model
             'stok' => 'integer',
             'harga' => 'decimal:2',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Barang $barang) {
+            if (filled($barang->gambar)) {
+                Storage::disk('public')->delete($barang->gambar);
+            }
+        });
     }
 
     public function kategori(): BelongsTo
@@ -78,6 +88,13 @@ class Barang extends Model
     {
         return Attribute::get(
             fn (): string => 'BRG-'.str_pad((string) $this->id, 4, '0', STR_PAD_LEFT)
+        );
+    }
+
+    protected function gambarUrl(): Attribute
+    {
+        return Attribute::get(
+            fn (): ?string => filled($this->gambar) ? Storage::disk('public')->url($this->gambar) : null
         );
     }
 }

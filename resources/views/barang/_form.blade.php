@@ -144,6 +144,37 @@
         </div>
     </div>
 
+    <div>
+        <label for="gambar" class="mb-1.5 block text-sm font-semibold text-slate-700">
+            Foto <span class="font-normal text-slate-400">(opsional)</span>
+        </label>
+
+        @if ($barang->exists && filled($barang->gambar))
+            <div class="mb-3 flex items-center gap-3">
+                <img src="{{ $barang->gambar_url }}" alt="Foto {{ $barang->nama }}" width="80" height="80"
+                     class="h-20 w-20 rounded-lg object-cover">
+                <label class="flex items-center gap-2 text-sm text-slate-600">
+                    <input type="checkbox" name="hapus_gambar" value="1"
+                           class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                    Hapus foto saat ini
+                </label>
+            </div>
+        @endif
+
+        <input
+            type="file"
+            id="gambar"
+            name="gambar"
+            accept="image/jpeg,image/png,image/webp"
+            class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm outline-none transition file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            @if ($errors->has('gambar')) aria-invalid="true" aria-describedby="gambar-error" @endif
+        >
+        <p class="mt-1.5 text-xs text-slate-400">JPG, PNG, atau WEBP. Maksimal 2 MB.</p>
+        @error('gambar')
+            <p id="gambar-error" class="mt-1.5 text-sm text-rose-600">{{ $message }}</p>
+        @enderror
+    </div>
+
     <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
         <a href="{{ route('barang.index') }}"
            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
